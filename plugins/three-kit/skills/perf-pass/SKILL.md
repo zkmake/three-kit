@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Perf pass: the frame, one area at a time
 
-Loop: **survey → rank → pass → write back**, one **area** per pass, until the **frame** fits the **budgets** at every **play position**. The model-pass skill works on one object; this one works on the frame: what the play camera actually draws, in every pass, from where the player actually stands. Every number is measured in the running app, never estimated; every "looks the same" is a pixel diff and a look at the shots.
+Loop: **survey → rank → pass → write back**, one **area** per pass, until the **frame** fits the **budgets** at every **play position**. The model-pass skill works on one object; this one works on the frame: what the play camera actually draws, in every pass, from where the player actually stands. Every number is measured in the running app, never estimated; every "looks the same" is a pixel diff and a look at the shots. When the cost is milliseconds rather than draws or triangles (shaders, uploads, the frame loop, physics, stalls), that is the runtime-pass skill.
 
 Words used below:
 
