@@ -20,7 +20,7 @@ Find what the survey showed, then take the first fix that keeps the look from ev
 - **Many static parts**: bake them, one draw per material: `bake` / `<Baked>` (three-batch); `fold` writes each paint onto vertices so many paints share one material; `harmonize` when geometries refuse to merge.
 - **Many moving copies of one model** (a fleet, a crowd, a train's cars): `FollowBatch` / `<FollowBatchProvider>`, one `BatchedMesh` per material following each object.
 - **Copies refilled every frame** (wheels, debris): `InstancePool`.
-- **Culling cells too small**: each visible cell is a draw; grow `size`.
+- **Culling cells too small**: each visible cell is a draw; grow `size`. Cells pay only for heavy geometry that spans the world (a long wall, scenery across the map); split something already one draw, or cheap vertex-coloured geometry, and the added draws cost more GPU time than the culling saves. Scope a bake to one place (one bridge, not every bridge) so it still culls. Check draws and three-meter's GPU time before and after a split, and take it back if draws rose without a GPU win.
 
 ## The shadow pass
 
@@ -30,10 +30,7 @@ Find what the survey showed, then take the first fix that keeps the look from ev
 
 ## Pixels
 
-- **Fullscreen passes** (`fullscreenPasses`, `fullscreenPixels`): merge effects into fewer passes, run them at a lower resolution, or drop one the play view can't tell apart (pixel diff).
-- **Expensive fragments over many pixels**: a far or small surface on a heavy material. A cheaper material there (Lambert or basic for what's lit flat), fewer lights reaching it, detail that fades out with distance.
-- **Transparent layers**: `overdraw(camera)` lists every blended draw and how many screens it covers, as nothing culls them. Fewer layers, smaller quads, `alphaTest` in place of blending where the edge allows.
-- **Device pixel ratio**: cap it (≤ 2) before cutting the scene.
+Shading cost (heavy fragments, fullscreen passes, transparent layers, pixel ratio) is time, not draws or triangles: the runtime-pass skill's [fixes](../../runtime-pass/references/fixes.md), _Shaders_, _Post-processing_ and _Pixel ratio_, measured with its benchmark.
 
 ## Loading, bytes, memory
 

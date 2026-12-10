@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Runtime pass: the frame's time, finding by finding
 
-Loop: **detect → audit → baseline → fix → benchmark → prune → report**, for one **app**. The perf-pass skill cuts what the frame _draws_ (triangles, calls); this one cuts what the frame _costs in time_: milliseconds of CPU and GPU, and the **idle work** behind them. Every number comes from a production build in a real browser, never a dev build and never an estimate; every "looks the same" is a screenshot pair.
+Loop: **detect → audit → baseline → fix → benchmark → prune → report**, for one **app**. The perf-pass skill cuts what the frame _draws_ (triangles, calls); this one cuts what the frame _costs in time_: milliseconds of CPU and GPU, and the **idle work** behind them. A finding that comes down to too many draws or triangles goes to the perf-pass skill. Every number comes from a production build in a real browser, never a dev build and never an estimate; every "looks the same" is a screenshot pair.
 
 Words used below:
 
@@ -61,7 +61,7 @@ Done when the table has before and after for every play position, and every shot
 
 ## 5. Prune
 
-A fix stays only if the benchmark shows it paid. Take back any fix whose play positions got slower, or whose draws rose without a GPU win (culling cells split too small are the usual one, see [references/fixes.md](references/fixes.md), _Draws_), rebuild and benchmark again.
+A fix stays only if the benchmark shows it paid. Take back any fix whose play positions got slower, or whose draws rose without a GPU win (culling cells split too small are the usual one: the perf-pass skill's [fixes](../perf-pass/references/fixes.md), _Draws_), rebuild and benchmark again.
 
 Done when no fix in the pass costs time or draws at any play position.
 

@@ -5,6 +5,8 @@ Find the finding's symptom, take its fix, and keep the look, the contracts and t
 ## Shaders
 
 - **Procedural noise per pixel** (fbm, value noise, `fract(sin(dot(…)))` hashes, many `sin()` waves): a four-octave fbm is sixteen hashes, and a ground shader can run a hundred per pixel. Build one shared tileable noise `DataTexture` at module load (a `Uint8Array`, so it builds in Node tests too: 256², RGBA8, one periodic noise per channel, say smooth noise, 2-octave and 4-octave fbm, fine noise), `RepeatWrapping`, mipmapped, linear filtering. Pass it as one shared uniform and replace each noise call with a texture tap at `world / period`; rotate or offset combined taps so the tiling doesn't show.
+- **Heavy materials over many pixels**: a far or small surface on a heavy material. A cheaper material there (Lambert or basic for what's lit flat), fewer lights reaching it, detail that fades out with distance.
+- **Transparent layers**: three-audit's `overdraw(camera)` lists every blended draw and how many screens it covers, as nothing culls them. Fewer layers, smaller quads, `alphaTest` in place of blending where the edge allows.
 - **Detail under a sparse mask**: noise computed on every pixel, then multiplied by a stripe, edge, wetness or grime mask that is zero on most of them. Branch on the mask first (`if (stripe > 0.001) { … }`): the mask is spatially coherent, so whole GPU warps skip the work.
 - Keep the material class: a custom-shader material whose roughness or normal drives the lighting presets stays a standard material unless every preset is shot before and after.
 
@@ -42,14 +44,14 @@ Find the finding's symptom, take its fix, and keep the look, the contracts and t
 
 ## Shadows and passes
 
-- **Shadow map too big**: 4096² is four times 2048²'s texels and memory. Drop to 2048² and tighten the shadow camera to the play view's footprint, which keeps the texel density near the camera.
-- **Shadow casters that can't show**: `castShadow` off for rails, rubble, decals, anything flat on the ground. The perf-pass skill's _The shadow pass_ goes further.
+- **Shadow map too big**: 4096² is four times 2048²'s texels and memory. Drop to 2048², with the shadow camera tightened to the play view so texel density near the camera holds. Which objects cast and how big the shadow camera's box is: the perf-pass skill's [fixes](../../perf-pass/references/fixes.md), _The shadow pass_.
 - **Shadow fitting allocates or repeats**: reuse an `out` object and scratch vectors; move one-time light and shadow-camera setup (layers, map size) to mount.
 - **Shaded twice for an overlay pass**: an object on both layer 0 and the overlay layer (`layers.enable`) is shaded in both passes. Put it on the overlay layer alone (`layers.set(OVERLAY)`) and enable that layer on the light's `shadow.camera.layers`: three's shadow map renders with the shadow camera's layers when they include any layer past 0, so the object still casts in the first pass.
 
 ## Post-processing
 
 - **Bloom levels**: each mipmap-blur level is two fullscreen passes. 5 levels in place of 7–8 is four passes saved, hard to tell apart on small emissive lights; shoot it.
+- **Fullscreen passes**: three-audit's `ledger()` counts them (`fullscreenPasses`, `fullscreenPixels`). Merge effects into fewer passes, run them at a lower resolution, or drop one the play view can't tell apart.
 - **A composer with nothing to do**: when no blooming thing is in view, render with `renderer.render(scene, camera)` and skip the composer.
 
 ## Physics
@@ -67,6 +69,10 @@ Find the finding's symptom, take its fix, and keep the look, the contracts and t
 - **Forced reflow**: read every layout value first (all `offsetWidth`/`offsetHeight` of the visible tags), then write every style. Never read after a write in the same frame.
 - **Writes that change nothing**: cache the last value, rounded or formatted, and write only when it differs. Stop the loop while paused (keeping its clock in step, so nothing jumps on resume), and snap damped values to rest below a small threshold.
 
+## Pixel ratio
+
+- **Uncapped** (`setPixelRatio(devicePixelRatio)` with no ceiling, 3 on many phones): adaptive pixel ratio with three-quality, as the kit-adopt skill wires it. It is the app's setting, not a row in the table: the benchmark pins the same rung on both builds.
+
 ## Draws
 
-Time follows draws closely: each draw is state changes on the CPU and the GPU. Splitting a mesh into culling cells helps only when it is heavy and spans the world (a long wall, scenery across the map), and merges scoped to one place (one bridge, not every bridge) keep culling working. Splitting something already one draw, or cheap vertex-coloured geometry, into cells adds draws and costs more than the GPU saves. Measure draws and GPU time before and after any split, and take it back if draws rose without a GPU win.
+Draws cost time on both CPU and GPU. Batching, culling cells, far copies and when a split into cells costs more than it saves: the perf-pass skill's [fixes](../../perf-pass/references/fixes.md), _Draws_ and _Triangles_.
