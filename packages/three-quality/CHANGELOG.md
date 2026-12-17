@@ -1,5 +1,11 @@
 # @zkmake/three-quality
 
+## 0.1.3
+
+### Patch Changes
+
+- [`92c109b`](https://github.com/zkmake/three-kit/commit/92c109b23c246bfd43c5655a5b83e83ad3fdd3c0) Thanks [@zkmake](https://github.com/zkmake)! - Adapts on devices under 4 fps. A frame over `gapMs` now counts as a gap only when it's also 4× the one before it, so steadily long frames no longer stop the controller in `warming`. A window also needs `minFrames` (5) frames, so a step isn't undone as `cpu-bound` on the evidence of two frames.
+
 ## 0.1.2
 
 ### Patch Changes
