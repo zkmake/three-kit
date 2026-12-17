@@ -5,7 +5,7 @@ Find what the survey showed, then take the first fix that keeps the look from ev
 ## Triangles
 
 - **One mesh over the whole world**: a static `InstancedMesh` or merged geometry with one bounds, drawn whole at every play position (its ledger row never changes, its name has no `#<cell>`). Split it into culling cells: `chunkInstances` / `chunkMesh` (three-batch), sized so a cell is a fraction of the view. Each visible cell is a draw: check draws against `frame.calls`.
-- **A batch with per-object culling off**: every instance draws. Turn `perObjectFrustumCulled` on unless draw order matters (a depth sort already runs).
+- **A batch with per-object culling off**: every instance draws. Turn `perObjectFrustumCulled` on unless draw order matters (a depth sort already runs) or the batch is small and in view whole or not at all.
 - **Far things at near detail**: scatter, props or vehicles seen 100+ units off at full triangles.
   1. A far copy by distance: `simplify(weld(geometry), error)` (three-batch `/lod`), the error under a pixel at that distance; `simplifyReport` shows what each error leaves; `levelFor` switches with hysteresis; `FollowBatch`'s `lod` for moving copies.
   2. Colour areas smaller than the error (windows, trim, a tyre beside its hub): simplify with seams kept (`weld` keeps split normals and uvs as seams), only the parts that carry the triangles, or take the colour off the uvs with an impostor.
