@@ -71,13 +71,16 @@ vanilla three and the React Three Fiber integration.
   and a peer: for consumers' types, and at runtime for `/node`.
 - The geometry checks must keep running in Node with no renderer; `tests/ssr.test.ts` guards the
   import. `tests/renderer-types.ts` pins the structural renderer types against `WebGLRenderer` and
-  `WebGPURenderer` (the draw ledger and console helpers take either; the black-frame probe is WebGL only).
+  `WebGPURenderer` (the draw ledger, bus traffic and console helpers take either; the black-frame probe is WebGL only).
 - `src/drawn.ts` is what the geometry comparisons share: a mesh's draws as pieces (one per instance),
   their world triangles on demand under a cache cap, and sweeps that find which come near each other.
   `measure.ts`, `intersections.ts` and `grounding.ts` build on it.
 - The setup checks (`shadow-issues.ts`, `color-issues.ts`) take the renderer as `SetupRenderer`, by
   shape and all optional, and never render. `camera` on the helpers is the player's, or a function
   returning the current one, so `<DevTools>` follows R3F's.
+- `bus-traffic.ts` reads upload sizes off the GL and WebGPU calls' arguments, constants by value, and
+  matches what was uploaded to its owner by identity (the array or image three passes on), walking
+  the rendered scenes only once the recording ends.
 - What's opinionated (crossing, floating and sunk parts) stays out of `summarizeScene` and the CLI's
   default run: "0 everywhere is a pass" must stay true of a healthy scene.
 - `src/node` loads glTF in Node (textures stripped, their sizes read from the image headers by

@@ -1,7 +1,8 @@
 # @zkmake/three-audit
 
 Checks for a three.js scene: what it costs and what's wrong with it. Triangle counts, the meshes and
-geometries behind them, texture memory and overdraw, a ledger of every draw call in one frame.
+geometries behind them, texture memory and overdraw, a ledger of every draw call in one frame, what
+each frame uploads to the GPU.
 Z-fighting, parts poking through each other, floating or sunk parts, NaN geometry, shadow and colour
 setups that draw wrong, unnamed meshes, black frames. One budgets file per app that tests, the CLI
 and three-meter's HUD all read, and Vitest matchers to hold a scene to it. Zero dependencies. The
@@ -256,6 +257,7 @@ useLayoutEffect(() => installAuditHelpers(scene, { renderer: gl }), [scene, gl])
 | `clearance(a, b)`             | The gap between two objects, and which of their meshes come closest                              |
 | `ledger(options?)`            | One frame's draw calls by object and pass, and each pass's size                                  |
 | `beginLedger()`               | `{ end() }`: draw calls between the two, for any span you choose                                 |
+| `traffic(options?)`           | What a frame uploads to the GPU, by object and in KB, and its framebuffer binds                  |
 | `blackFrames(10)`             | `{ frames, blackFrames }`: frames in the next 10 s that came out black (WebGL)                   |
 | `auditRoot`                   | The root the helpers were installed on                                                           |
 
@@ -272,8 +274,8 @@ threeAudit.clearance("train", "tower");
 
 Each one is also on `threeAudit` (`threeAudit.report()`). Where short names like `report` collide
 with other tooling, `installAuditHelpers(scene, { globals: false })` installs only `threeAudit`.
-The other options: `renderer` (what `ledger` and `beginLedger` need, on WebGL or WebGPU, and
-`blackFrames`, on WebGL only; without it they throw; `shadows`, `colors`, `summary` and `report`
+The other options: `renderer` (what `ledger`, `beginLedger` and `traffic` need, on WebGL or WebGPU,
+and `blackFrames`, on WebGL only; without it they throw; `shadows`, `colors`, `summary` and `report`
 read its settings), `camera` (the player's, or a function that returns the current one, for
 `shadows` and `overdraw`), `skip`, `tagKey`, [`bakes`](#baked-groups), and `batchLabel`, which names
 the geometries inside a batch in `census()` (`geometryCensus`'s `label`).
@@ -283,9 +285,10 @@ the geometries inside a batch in `census()` (`geometryCensus`'s `label`).
 From a headless browser: `agent-browser eval 'JSON.stringify(threeAudit.report())'`.
 
 A tab an agent drives is often in the background, where the browser pauses animation frames.
-`ledger()` and `blackFrames()` fail after 2 s with an error that says so, instead of waiting for
-ever. To record a background tab's draws, have the ledger record one call of your app's own
-render: `ledger({ render: () => app.renderOnce() })`. Black frames need a visible tab.
+`ledger()`, `traffic()` and `blackFrames()` fail after 2 s with an error that says so, instead of
+waiting for ever. To record a background tab's draws, have the ledger record one call of your app's
+own render: `ledger({ render: () => app.renderOnce() })`. `traffic({ render, frames })` records
+`frames` calls of it. Black frames need a visible tab.
 
 ## The checks
 
@@ -538,6 +541,46 @@ the targets drawn to in device pixels (`screen 2880×1800` for the canvas). A pa
 when each call drew one small mesh through an orthographic camera, the shape of a post-processing
 pass. `fullscreenPasses` and `fullscreenPixels` total them: 8 fullscreen passes at 2880×1800 shade
 41 Mpx a frame before the scene itself draws a pixel.
+
+### `recordBusTraffic(renderer, options?)` / `beginBusTraffic(renderer)`
+
+What the renderer sends the GPU each frame, averaged over 60 animation frames (`frames` sets how
+many). Neither the draw count nor the triangles show it: a static batch that re-uploads its matrices
+every frame draws the same as one that doesn't.
+
+```js
+await traffic(); // a batch of 4,096 trees, one of them moving, under one shadow light
+// {
+//   frames: 60, uploads: 3, kb: 288,              // every count is per frame
+//   buffers: { uploads: 0, kb: 0 },               // vertices, indices, instances, uniforms
+//   floatTextures: { uploads: 1, kb: 256 },       // a batch's matrices, a skeleton's bones
+//   integerTextures: { uploads: 2, kb: 32 },      // a batch's draw list, sorted for each pass
+//   otherTextures: { uploads: 0, kb: 0 },         // images, canvases, video
+//   framebufferBinds: 2,                          // passes: shadow maps and bloom levels included
+//   rows: [
+//     { name: "trees", data: "matrices", kind: "float texture", uploads: 1, kb: 256, frames: 60 },
+//     { name: "trees", data: "draw list", kind: "integer texture", uploads: 2, kb: 32, frames: 60 },
+//   ],
+// }
+```
+
+A row says whose each upload is, most KB first: the object, named as in the draw ledger (`+2` when
+two more share the array), or the texture, and what was sent (`position`, `matrices`, `draw list`,
+`bones`, `in paint` for a texture that material uses). `frames` is how many recorded frames it was
+sent in: all of them is a cost every frame, one is something loading. Objects are looked up in the
+scenes rendered, once the recording ends; what none of them holds, such as three's own uniform
+buffers, gets one row per label.
+
+Bytes are what's sent: a partial update counts its range, not the whole array, and a call that only
+allocates counts nothing. It wraps the WebGL2 context's upload calls and `bindFramebuffer`, or on
+`WebGPURenderer` (after its `init()`) the device queue's writes, with the render passes begun as
+`framebufferBinds`. Only for the recording, and it adds CPU time, so don't read frame times during
+one.
+
+Like the ledger, it fails after `timeout` (2 s) when no frame comes, and `{ render }` records
+`frames` calls of your own render instead. `beginBusTraffic` returns `{ frame(), end() }` for any
+span: call `frame()` after each frame, or the whole span counts as one. `printBusTraffic` prints the
+tables.
 
 ### `watchBlackFrames(renderer)`
 

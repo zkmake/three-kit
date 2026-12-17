@@ -28,13 +28,14 @@ How to measure frame time so before and after compare. Loaded by steps 1, 2, 4 a
 
 ## Counters
 
-Frame time says a position is slow; counters say what the bus and the passes carry. In a run of their own, since they add CPU time, wrap these methods on the renderer's WebGL2 context (`renderer.getContext()`) from a script in the page, and divide by the frames counted:
+Frame time says a position is slow; counters say what the bus and the passes carry. At each play position, in a run of their own since they add CPU time, call three-audit's `traffic()` (`recordBusTraffic`): uploads, KB and framebuffer binds a frame, averaged over 60 frames, on WebGL or WebGPU. For a tab that gets no frames, `traffic({ render, frames })` records calls of the app's own render. How to read it:
 
-- `bufferSubData` and `bufferData`: attribute and instance uploads. For bytes, use the call's `length` argument × the array's bytes per element when it has one: three passes the whole array even when it sends a range.
-- `texSubImage2D`: data textures, width × height × bytes a texel. A float texture uploading every frame is a batch's matrices (`setMatrixAt`) or a skeleton's bones; an unsigned integer one is a batch's draw list.
-- `bindFramebuffer`: passes, each bloom level and shadow map included.
+- `buffers`: attribute, instance and uniform uploads, a partial range at its own size.
+- `floatTextures`: uploading every frame, a batch's matrices (`setMatrixAt`) or a skeleton's bones. `integerTextures`: a batch's draw list.
+- `framebufferBinds`: passes, each bloom level and shadow map included.
+- `rows`: whose each upload is, largest first. One sent in every recorded `frames` is a cost; one sent in a single frame is loading.
 
-On `WebGPURenderer`, the device queue's `writeBuffer` and `writeTexture` are the uploads. three-audit's `ledger()` already counts draws and triangles over every pass, shadows included.
+`ledger()` counts draws and triangles over every pass, shadows included.
 
 ## The table
 

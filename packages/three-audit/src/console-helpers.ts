@@ -2,14 +2,20 @@
  * The checks as console globals, for a dev page or a headless browser's `eval`: `summary()`,
  * `tris()`, `meshes()`, `census()`, `audit()`, `zfight()`, `intersect()`, `floating()`, `sunk()`,
  * `unnamed()`, `shadows()`, `colors()`, `texmem()`, `overdraw()`, `report()`, `bbox()`,
- * `clearance()`, and with a renderer `ledger()`, `beginLedger()` and `blackFrames()`. All of them
- * also sit on `threeAudit`, which is the only global with `globals: false`.
+ * `clearance()`, and with a renderer `ledger()`, `beginLedger()`, `traffic()` and `blackFrames()`.
+ * All of them also sit on `threeAudit`, which is the only global with `globals: false`.
  */
 import type { BatchedMesh } from "three";
 
 import { auditScene, type AuditSummaryOptions, summarizeScene } from "./audit-scene.ts";
 import { findBadGeometry } from "./bad-geometry.ts";
 import { type ProbeRenderer, watchBlackFrames } from "./black-frames.ts";
+import {
+  printBusTraffic,
+  recordBusTraffic,
+  type RecordBusTrafficOptions,
+  type TrafficRenderer,
+} from "./bus-traffic.ts";
 import { findColorIssues } from "./color-issues.ts";
 import {
   beginDrawLedger,
@@ -33,10 +39,10 @@ import { findZFighting } from "./z-fighting.ts";
 
 export type AuditHelpersOptions = {
   /**
-   * The renderer, for `ledger()` and `beginLedger()`, on WebGL for `blackFrames()`, and for the
+   * The renderer, for `ledger()`, `beginLedger()` and `traffic()`, on WebGL for `blackFrames()`, and for the
    * settings `shadows()`, `colors()`, `summary()` and `report()` read.
    */
-  renderer?: (LedgerRenderer & ProbeRenderer & SetupRenderer) | undefined;
+  renderer?: (LedgerRenderer & ProbeRenderer & SetupRenderer & TrafficRenderer) | undefined;
   /**
    * The player's camera, or a function that returns the current one: what `shadows()`,
    * `overdraw()`, `summary()` and `report()` look through.
@@ -78,6 +84,7 @@ const NAMES = [
   "clearance",
   "ledger",
   "beginLedger",
+  "traffic",
   "blackFrames",
 ] as const;
 
@@ -176,6 +183,15 @@ export const installAuditHelpers = (root: AnyObject3D, options: AuditHelpersOpti
           };
         }
       : needsRenderer("beginLedger"),
+    traffic: renderer
+      ? async (trafficOptions?: RecordBusTrafficOptions) => {
+          const traffic = await recordBusTraffic(renderer, trafficOptions);
+
+          printBusTraffic(traffic);
+
+          return traffic;
+        }
+      : needsRenderer("traffic"),
     blackFrames: renderer
       ? async (seconds = 10) => {
           await nextFrame(

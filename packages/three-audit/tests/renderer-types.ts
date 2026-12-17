@@ -10,6 +10,7 @@ import type {
   LedgerRenderer,
   ProbeRenderer,
   SetupRenderer,
+  TrafficRenderer,
 } from "../src/index.ts";
 
 declare const webgl: WebGLRenderer;
@@ -21,5 +22,7 @@ export const ledgerWebGPU: LedgerRenderer = webgpu;
 export const probe: ProbeRenderer = webgl;
 export const setup: SetupRenderer = webgl;
 export const setupWebGPU: SetupRenderer = webgpu;
+export const traffic: TrafficRenderer = webgl;
+export const trafficWebGPU: TrafficRenderer = webgpu;
 export const helpers: AuditHelpersOptions = { renderer: webgl };
 export const helpersWebGPU: AuditHelpersOptions = { renderer: webgpu };

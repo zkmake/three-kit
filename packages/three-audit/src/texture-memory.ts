@@ -132,7 +132,7 @@ const measure = (texture: Texture) => {
 };
 
 /** Textures a material holds: in any property (its slots), and in a shader's uniforms. */
-const texturesOf = (material: Material) => {
+export const texturesOf = (material: Material) => {
   const found: Texture[] = [];
   const add = (value: unknown) => {
     if ((value as Texture | null | undefined)?.isTexture === true) {

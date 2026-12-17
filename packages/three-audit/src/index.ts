@@ -1,6 +1,6 @@
 /**
  * `@zkmake/three-audit`: checks for a three.js scene. What it costs (triangles, meshes,
- * geometries, draw calls) and what's wrong with it (z-fighting, parts through or off each other, NaN geometry, shadows, colour,
+ * geometries, draw calls, uploads) and what's wrong with it (z-fighting, parts through or off each other, NaN geometry, shadows, colour,
  * black frames).
  *
  * Zero runtime dependencies; objects are recognised by three's `is*` flags. The geometry checks
@@ -27,6 +27,16 @@ export { findBadGeometry, findEmptyMeshes } from "./bad-geometry.ts";
 export type { BadGeometryOptions, BadGeometryRow, EmptyMeshRow } from "./bad-geometry.ts";
 export { watchBlackFrames } from "./black-frames.ts";
 export type { BlackFrameOptions, BlackFrameWatch, ProbeRenderer } from "./black-frames.ts";
+export { beginBusTraffic, printBusTraffic, recordBusTraffic } from "./bus-traffic.ts";
+export type {
+  BusTraffic,
+  BusTrafficRecording,
+  RecordBusTrafficOptions,
+  TrafficKind,
+  TrafficRenderer,
+  TrafficRow,
+  TrafficTotal,
+} from "./bus-traffic.ts";
 export { installAuditHelpers } from "./console-helpers.ts";
 export type { AuditHelpersOptions } from "./console-helpers.ts";
 export { beginDrawLedger, ledgerTable, printDrawLedger, recordDrawLedger } from "./draw-ledger.ts";

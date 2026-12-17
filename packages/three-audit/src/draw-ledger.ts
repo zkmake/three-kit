@@ -113,7 +113,7 @@ export type DrawLedgerRecording = {
 const defaultGroupOf = (name: string) => name.split(/[:#]/)[0] || name;
 
 /** The object's name, or for an unnamed one its named ancestors, type and material. */
-const nameOf = (
+export const nameOf = (
   object: Object3D,
   material: Material | undefined,
   rename?: readonly [from: string, to: string],
