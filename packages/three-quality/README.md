@@ -105,7 +105,7 @@ before a `cpu-bound` verdict stops the ratio steps.
 | `measure`    | `"raf"`           | Vanilla only. `"manual"`: call `update(frameMs)` from your loop.                  |
 | `slowAt`     | `0.2`             | How far over budget a window's p90 frame has to be to count as slow.              |
 | `upAfterMs`  | `5000`            | Time on target before trying a rung up.                                           |
-| `windowMs`   | `1000`            | Frame time per judgement.                                                         |
+| `windowMs`   | `1000`            | Frame time per judgement. Longer when it holds under `minFrames` (5) frames.      |
 | `warmupMs`   | `2000`            | Frame time ignored at the start.                                                  |
 
 `maxPixels` applies from the first frame, on any machine, fast or slow: 1200 × 800 at 2× is 3.84M
@@ -113,7 +113,8 @@ pixels, so the default starts that canvas near 1.3×. It's for games that run on
 hands out. To keep a `Math.min(devicePixelRatio, 2)` look until frames actually run slow, pass
 `maxPixels: Infinity`.
 
-Also `settleMs` (500), `gapMs` (250), `maxUpAfterMs` (60000), `minGain` (0.1), `storage` (where
+Also `settleMs` (500), `gapMs` (250: a frame over this and 4× the one before it, such as a hidden
+tab's, is ignored), `minFrames` (5), `maxUpAfterMs` (60000), `minGain` (0.1), `storage` (where
 the setting is kept, default `localStorage`), `devicePixelRatio`, and, vanilla only, for hosts that
 size the canvas themselves, `setDpr` and `size`.
 

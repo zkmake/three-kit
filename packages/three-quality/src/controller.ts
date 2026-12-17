@@ -18,8 +18,11 @@
  * the controller can see; the up probe is how it finds out whether there's room.
  *
  * Nothing counts during `warmupMs` (shaders compiling, textures uploading), nor for `settleMs` after
- * each change (a new pixel ratio reallocates the drawing buffer). A frame longer than `gapMs` (a
- * hidden tab, a breakpoint) starts the window over.
+ * each change (a new pixel ratio reallocates the drawing buffer). A frame over `gapMs` and
+ * `GAP_FACTOR` times the one before it (a hidden tab, a breakpoint) starts the window over; on a
+ * device whose every frame is that long, the frames are just slow and count. A window is judged once
+ * it holds `windowMs` of frames and `minFrames` of them, so a device under 5 fps gets a longer window
+ * rather than a verdict from two frames.
  */
 
 type QualityPhase =
@@ -49,8 +52,10 @@ type ControllerOptions = {
   warmupMs?: number;
   /** Frame time ignored after each change. Default 500. */
   settleMs?: number;
-  /** A frame longer than this starts the window over. Default 250. */
+  /** A frame over this, and 4× the one before it, starts the window over. Default 250. */
   gapMs?: number;
+  /** The fewest frames a window is judged on, however long they take. Default 5. */
+  minFrames?: number;
   /** Time on target before trying a level up. Default 5000. */
   upAfterMs?: number;
   /** The longest wait before trying up, after failed tries double it. Default 60000. */
@@ -86,6 +91,8 @@ type QualityController = {
 const PROBE_WINDOWS = 3;
 /** A `cpu-bound` verdict is retried after this many `upAfterMs` of slow windows. */
 const RETRY_FACTOR = 3;
+/** A frame over `gapMs` is a gap only when it's this many times the frame before it. */
+const GAP_FACTOR = 4;
 
 const clampLevel = (level: number, levels: number) =>
   Math.min(Math.max(0, Math.round(level)), Math.max(0, levels - 1));
@@ -109,6 +116,7 @@ const createQualityController = (options: ControllerOptions): QualityController 
   const windowMs = options.windowMs ?? 1000;
   const settleMs = options.settleMs ?? 500;
   const gapMs = options.gapMs ?? 250;
+  const minFrames = options.minFrames ?? 5;
   const baseUpAfterMs = options.upAfterMs ?? 5000;
   const maxUpAfterMs = options.maxUpAfterMs ?? 60_000;
   const minGain = options.minGain ?? 0.1;
@@ -123,6 +131,7 @@ const createQualityController = (options: ControllerOptions): QualityController 
   let skipMs = options.warmupMs ?? 2000;
   let frames: number[] = [];
   let framesMs = 0;
+  let previousFrameMs = 0;
   /** The lowest level that still helped: lowering stops here once a step down didn't. */
   let floor = levels - 1;
   let onTargetForMs = 0;
@@ -163,6 +172,7 @@ const createQualityController = (options: ControllerOptions): QualityController 
     const mean = meanOf(frames);
     const slow = p90 > slowMs;
     const onTarget = p90 <= onTargetMs;
+    const spentMs = framesMs;
     p90Ms = p90;
     startWindow();
 
@@ -212,7 +222,7 @@ const createQualityController = (options: ControllerOptions): QualityController 
       onTargetForMs = 0;
 
       if (level >= floor && floor < levels - 1) {
-        boundForMs += windowMs;
+        boundForMs += spentMs;
 
         if (boundForMs >= retryAfterMs) {
           boundForMs = 0;
@@ -234,7 +244,7 @@ const createQualityController = (options: ControllerOptions): QualityController 
     }
 
     if (onTarget) {
-      onTargetForMs += windowMs;
+      onTargetForMs += spentMs;
 
       if (level > 0 && onTargetForMs >= upAfterMs) {
         probe = { from: level, windows: PROBE_WINDOWS };
@@ -261,7 +271,10 @@ const createQualityController = (options: ControllerOptions): QualityController 
       return state;
     },
     add(frameMs) {
-      if (!(frameMs > 0) || frameMs > gapMs) {
+      const isGap = frameMs > gapMs && frameMs > previousFrameMs * GAP_FACTOR;
+      previousFrameMs = frameMs;
+
+      if (!(frameMs > 0) || isGap) {
         startWindow();
 
         return null;
@@ -276,7 +289,7 @@ const createQualityController = (options: ControllerOptions): QualityController 
       frames.push(frameMs);
       framesMs += frameMs;
 
-      return framesMs >= windowMs ? judge() : null;
+      return framesMs >= windowMs && frames.length >= minFrames ? judge() : null;
     },
     pin(next) {
       verify = null;

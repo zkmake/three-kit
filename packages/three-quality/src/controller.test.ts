@@ -129,6 +129,41 @@ describe("createQualityController", () => {
     ]);
   });
 
+  test("adapts on a device whose every frame is longer than gapMs", () => {
+    const controller = createQualityController({ levels: 3 });
+
+    const changes = timeline(controller, (level) => [560, 300, 150][level]!, 20_000);
+
+    expect(changes.map((change) => change.level)).toEqual([1, 2]);
+    expect(controller.state.level).toBe(2);
+    expect(controller.state.phase).not.toBe("cpu-bound");
+  });
+
+  test("judges a step on minFrames, so two slow frames after it can't fake cpu-bound", () => {
+    const controller = createQualityController({ levels: 2 });
+    let frameAfterStep = 0;
+
+    // A step that pays, once the frames just after it are through. A 1 s window would only see those.
+    timeline(controller, (level) => (level === 0 ? 560 : frameAfterStep++ < 3 ? 600 : 200), 12_000);
+
+    expect(controller.state.level).toBe(1);
+    expect(controller.state.phase).not.toBe("cpu-bound");
+  });
+
+  test("still treats one long frame on a slow device as a gap", () => {
+    const controller = createQualityController({ levels: 2, warmupMs: 0 });
+
+    for (let i = 0; i < 3; i += 1) {
+      controller.add(300);
+    }
+
+    // A hidden tab: the window with its three frames starts over, so two more don't reach minFrames.
+    controller.add(5000);
+    controller.add(300);
+    controller.add(300);
+    expect(controller.state.p90Ms).toBeNull();
+  });
+
   test("ignores one hitch in a window, and starts over after a gap", () => {
     const controller = createQualityController({ levels: 4 });
     drive(controller, () => VSYNC, 3000);
