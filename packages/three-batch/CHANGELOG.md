@@ -1,5 +1,11 @@
 # @zkmake/three-batch
 
+## 0.1.4
+
+### Patch Changes
+
+- [`2307c22`](https://github.com/zkmake/three-kit/commit/2307c22838fe1fb6da6e182a2d02b164b0897e7e) Thanks [@zkmake](https://github.com/zkmake)! - Less work per frame for the same picture. `InstancePool` uploads only the matrices in use, not its full capacity, and hides its meshes while it has no copies, so an empty pool costs no draw and no upload. It now sets each mesh's `visible` itself: to hide a pool, use `group.visible`. `FollowBatch` no longer sorts the instances of opaque batches, which three did in every pass. Sorting also drew near instances first; to have it back, or to use `setCustomSort`, set `mesh.sortObjects = true` in `configure`.
+
 ## 0.1.3
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @zkmake/three-studio
 
+## 0.3.5
+
+### Patch Changes
+
+- Updated dependencies [[`7347f42`](https://github.com/zkmake/three-kit/commit/7347f4288f47694dd77da70af627b209e7dfa3b7)]:
+  - @zkmake/three-audit@0.9.0
+
 ## 0.3.4
 
 ### Patch Changes
