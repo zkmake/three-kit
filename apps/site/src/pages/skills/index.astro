@@ -33,17 +33,28 @@ const names = SKILLS.map((skill) => skill.name).join(", ");
   <h2 class="skills-section">The skills</h2>
   <SkillRows references />
 
+  <p class="skills-note">
+    Slow scene? Too many draws or triangles is <a href={url("skills/perf-pass/")}>perf-pass</a>; too
+    many milliseconds a frame is <a href={url("skills/runtime-pass/")}>runtime-pass</a>.
+  </p>
+
   <h2 class="skills-section">How they work</h2>
   <ul class="skills-points">
     <li>
-      <b>Measured, not estimated.</b> Triangles, draws, z-fighting and budgets come from
-      <a href={url("three-audit/")}>three-audit</a>'s console helpers and its
-      <code>defineBudgets</code> file; frame costs from <a href={url("three-meter/")}>three-meter</a>.
+      <b>Measured, not estimated.</b> Triangles, draws, z-fighting, budgets and each frame's GPU uploads
+      come from <a href={url("three-audit/")}>three-audit</a>'s console helpers and
+      its{" "}<code>defineBudgets</code> file; CPU and GPU times come from{" "}
+      <a href={url("three-meter/")}>three-meter</a>.
     </li>
     <li>
       <b>Shown, not claimed.</b> A <a href={url("three-studio/")}>three-studio</a> page puts the
       object or area in the app's own light, saves shots to disk and diffs them, so every pass ends
       with a before/after picture and numbers table.
+    </li>
+    <li>
+      <b>Kept only if it pays.</b> <a href={url("skills/runtime-pass/")}>runtime-pass</a> benchmarks
+      production builds from before and after at the same moments of play, and takes back any fix that
+      saved no milliseconds, hitches or uploads.
     </li>
     <li>
       <b>The project keeps what it learns.</b> A <code>3D-STYLE.md</code> style guide and a budgets
