@@ -41,7 +41,10 @@ export type FollowBatchOptions = {
   /** Starting room per batch; batches grow as members join. */
   instances?: number;
   vertices?: number;
-  /** Called on each `BatchedMesh` as it's made: layers, render order, custom depth materials. */
+  /**
+   * Called on each `BatchedMesh` as it's made: layers, render order, custom depth materials, or
+   * `sortObjects = true` to sort an opaque batch's instances front to back.
+   */
   configure?: (mesh: BatchedMesh) => void;
 };
 
@@ -179,6 +182,9 @@ export class FollowBatch {
     mesh.name = `${this.group.name}:${material.name || material.uuid.slice(0, 6)}`;
     // Culled per instance by the batch; its own sphere would go stale as members move.
     mesh.frustumCulled = false;
+    // three sorts every instance in every pass, shadows included. Blending needs that order; an
+    // opaque batch only saves some overdraw by it.
+    mesh.sortObjects = material.transparent;
 
     // Before three's own culling and sorting, so they see this frame's matrices. three's
     // `onBeforeShadow` is its `onBeforeRender` from the shadow camera; call that directly, or the

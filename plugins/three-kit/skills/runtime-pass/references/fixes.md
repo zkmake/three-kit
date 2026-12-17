@@ -27,10 +27,10 @@ Find the finding's symptom, take its fix, and keep the look, the contracts and t
 
 ## Instances and batches
 
-- **An opaque `BatchedMesh` sorting**: by default three sorts every batch's instances by camera distance in every pass, shadows included. `sortObjects = false` when the material isn't transparent; keep it on transparent batches. `FollowBatch` takes it through `configure`. Sorting also draws near things first, which spares hidden pixels: on a batch with a heavy shader, check GPU time too.
+- **An opaque `BatchedMesh` sorting**: by default three sorts every batch's instances by camera distance in every pass, shadows included. `sortObjects = false` when the material isn't transparent; keep it on transparent batches. `FollowBatch` already does this in three-batch after 0.1.3; before, set it in `configure`. Sorting also draws near things first, which spares hidden pixels: on a batch with a heavy shader, check GPU time too.
 - **A batch re-uploading its draw list**: with `sortObjects` or `perObjectFrustumCulled` on, three rebuilds and uploads the list every pass. Turn both off only for a small batch that is in view whole or not at all (a crane, a plane): then an unchanged batch costs nothing. A batch that spans more than the view keeps its culling, whatever its instance count: without it, everything off screen draws.
 - **Bounds recomputed in the loop**: `computeBoundingSphere()` on an `InstancedMesh` walks every instance. For a small moving pool, `frustumCulled = false` and cull it by distance from the entities' own positions.
-- **Copies refilled every frame** (wheels, debris): three-batch's `InstancePool`; many moving copies of one model, `FollowBatch`.
+- **Copies refilled every frame** (wheels, debris): three-batch's `InstancePool`, which after 0.1.3 uploads only the live part and hides itself when empty; many moving copies of one model, `FollowBatch`.
 
 ## The frame loop
 

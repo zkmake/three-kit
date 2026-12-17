@@ -2,7 +2,8 @@
  * Instances refilled every frame: wheels on every car, projectiles, footprints. Each part (one
  * geometry and material) is an `InstancedMesh`; every frame, `begin()`, `push()` one matrix per
  * copy, `end()`. All parts share the matrices, so a wheel of three materials is three draws for
- * every wheel in the world. The pool grows when a frame pushes past its room.
+ * every wheel in the world. The pool grows when a frame pushes past its room. Only the matrices in
+ * use are uploaded, and an empty pool is hidden, so it costs nothing.
  */
 import {
   type BufferGeometry,
@@ -24,7 +25,10 @@ export type InstancePoolOptions = {
    * pool spread over the scene is on screen anyway, and the bounds cost a pass over the copies.
    */
   cull?: boolean;
-  /** Called on each `InstancedMesh` as it's made (and remade on growth): shadows, layers. */
+  /**
+   * Called on each `InstancedMesh` as it's made (and remade on growth): shadows, layers. The pool
+   * sets `visible` itself; hide the whole pool with `group.visible`.
+   */
   configure?: (mesh: InstancedMesh) => void;
 };
 
@@ -68,11 +72,19 @@ export class InstancePool {
     return this.count - 1;
   }
 
-  /** Finish the frame: draw exactly the copies pushed since `begin()`. */
+  /** Finish the frame: draw exactly the copies pushed since `begin()`, or hide an empty pool. */
   end() {
     for (const mesh of this.meshes) {
       mesh.count = this.count;
-      mesh.instanceMatrix.needsUpdate = true;
+      // Even at count 0, three binds a visible mesh's program and uploads its buffers.
+      mesh.visible = this.count > 0;
+
+      if (mesh.visible) {
+        // Only the copies in use. A new buffer's first upload is whole, whatever the ranges say.
+        mesh.instanceMatrix.clearUpdateRanges();
+        mesh.instanceMatrix.addUpdateRange(0, this.count * 16);
+        mesh.instanceMatrix.needsUpdate = true;
+      }
 
       if (this.options.cull === true) {
         mesh.computeBoundingSphere();
@@ -101,6 +113,7 @@ export class InstancePool {
       mesh.instanceMatrix.setUsage(DynamicDrawUsage);
       mesh.frustumCulled = this.options.cull === true;
       mesh.count = 0;
+      mesh.visible = false;
 
       if (old) {
         mesh.instanceMatrix.array.set(old.instanceMatrix.array.subarray(0, this.count * 16));

@@ -110,6 +110,24 @@ describe("FollowBatch", () => {
     expect(mesh!.getGeometryIdAt(0)).toBe(1);
   });
 
+  test("sorts transparent batches only, unless configure says otherwise", () => {
+    const glass = new MeshStandardMaterial({ transparent: true });
+    const add = (batch: FollowBatch, material: MeshStandardMaterial) => {
+      batch.add({ object: car(0), geometry: new BoxGeometry(), material });
+
+      return batch.group.children.at(-1) as BatchedMesh;
+    };
+    const batch = new FollowBatch();
+    const opaque = add(batch, paint);
+
+    expect([opaque.sortObjects, opaque.perObjectFrustumCulled]).toEqual([false, true]);
+    expect(add(batch, glass).sortObjects).toBe(true);
+
+    const sorted = new FollowBatch({ configure: (mesh) => (mesh.sortObjects = true) });
+
+    expect(add(sorted, paint).sortObjects).toBe(true);
+  });
+
   test("release takes a member out; dispose empties the group and stays usable", () => {
     const batch = new FollowBatch();
     const release = batch.add({ object: car(0), geometry: new BoxGeometry(), material: paint });

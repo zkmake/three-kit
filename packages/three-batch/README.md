@@ -102,6 +102,13 @@ repacks, then doubles); `instances` and `vertices` set their starting room, `con
 up each `BatchedMesh` as it's made. Seed shader noise by instance id, not world position, or the
 texture slides as things move.
 
+An opaque batch doesn't sort its instances (`sortObjects = false`, where three's default is `true`):
+three would sort them in every pass, shadows included, for the same picture. The trade is overdraw,
+as sorting also draws near instances first. If yours overlap a lot under a heavy shader, compare GPU
+time with `configure: (mesh) => (mesh.sortObjects = true)`; `setCustomSort` needs it on too. A batch
+whose material is `transparent` when it's made keeps sorting. Instances out of view are skipped
+either way.
+
 For a `BatchedMesh` of your own: `createBatch(geometries, material)` sizes one for exactly those
 geometries and returns `{ mesh, ids }`; `addGeometryWithRoom` and `addInstanceWithRoom` add to one
 that may be full.
@@ -127,6 +134,13 @@ Matrices are in the group's frame. The pool starts with room for `capacity` (def
 when a frame pushes past it. It isn't frustum-culled unless `cull: true`, which recomputes its
 bounds every `end()`; `configure(mesh)` sets shadows or layers on each part's `InstancedMesh`.
 `dispose()` frees them.
+
+`end()` marks only the matrices in use for upload (`WebGPURenderer` still sends a small pool whole,
+as a uniform buffer), and hides the meshes while there are no copies, so an empty pool costs no draw
+and no upload. It owns each mesh's `visible`: to hide a pool yourself, use `wheels.group.visible`.
+Shaders compile when a mesh first shows, so to avoid a hitch on the first copy mid-play, warm them
+at boot: `renderer.compileAsync(scene, camera)`, on `WebGPURenderer` with a copy in the pool, as it
+skips what's hidden.
 
 ## Far copies (`/lod`)
 
