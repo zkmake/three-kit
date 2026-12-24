@@ -318,11 +318,18 @@ vendor and architecture, not the model.
 On WebGL2 the monitor uses `EXT_disjoint_timer_query_webgl2`, which Chrome and Edge expose. Safari
 and Firefox don't, so the GPU row shows `—` and `sample.gpu.available` is `false`.
 
-On WebGPU, construct the renderer with `trackTimestamp: true`. Timings resolve a frame or two late.
-The number is how long the GPU was busy in the frame, with overlapping passes counted once. three's
-own `resolveTimestampsAsync` sums every pass, which on tile-based GPUs (Apple, most mobile) reads
-a post-processing stack at several times its cost; the meter falls back to that sum when three's
-timestamp pool isn't the shape it knows.
+On `WebGPURenderer` it depends on your three:
+
+- **r188 and later**: nothing to set up. The meter uses the timers behind three's `GPUTimer`, on the
+  WebGL2 fallback too, and compute passes count.
+- **r187 and older**: construct the renderer with `trackTimestamp: true`. Render passes only.
+
+Timings resolve a few frames late. On WebGPU the number is how long the GPU was busy in the frame:
+overlapping passes count once, idle gaps between them don't count. three's own numbers differ. Up to
+r187, `resolveTimestampsAsync` sums every pass, which on tile-based GPUs (Apple, most mobile) reads a
+post-processing stack at several times its cost; from r188, `GPUTimer` spans the first pass to the
+last, gaps included. The meter falls back to three's number when three's timestamp pool isn't the
+shape it knows.
 
 ## Theme
 

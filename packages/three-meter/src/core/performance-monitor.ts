@@ -8,6 +8,7 @@ import type {
   Environment,
   FrameworkVersions,
   FrameStats,
+  FrameTimer,
   PerfRenderer,
   PerformanceMonitorOptions,
   Sample,
@@ -50,7 +51,7 @@ const programCount = (info: PerfRenderer["info"]) =>
  */
 class PerformanceMonitor {
   private readonly renderer: PerfRenderer;
-  private readonly gpuTimer: GpuTimer | null;
+  private readonly gpuTimer: FrameTimer | null;
   private readonly originalRender: PerfRenderer["render"];
   private renderPasses = 0;
   private lastRenderEndAt: number | null = null;
@@ -141,7 +142,6 @@ class PerformanceMonitor {
     const cpu = (this.lastRenderEndAt ?? now) - this.cpuStart;
 
     this.gpuTimer?.end();
-    this.gpuTimer?.poll();
 
     const gpuMs = this.gpuTimer?.getMs() ?? 0;
 
@@ -159,7 +159,7 @@ class PerformanceMonitor {
     this.sample = Object.freeze({
       cpu,
       fps: this.smoothedFps,
-      gpu: { available: this.gpuTimer !== null, ms: gpuMs },
+      gpu: { available: this.gpuTimer?.available ?? false, ms: gpuMs },
       render: {
         calls: frameCalls(info),
         lines: info.render.lines,
@@ -274,7 +274,7 @@ class PerformanceMonitor {
     return Object.freeze({
       cpu: 0,
       fps: 0,
-      gpu: { available: this.gpuTimer !== null, ms: 0 },
+      gpu: { available: this.gpuTimer?.available ?? false, ms: 0 },
       render: { calls: 0, lines: 0, passes: 0, points: 0, triangles: 0 },
       resources: { geometries: 0, programs: 0, textures: 0 },
     });

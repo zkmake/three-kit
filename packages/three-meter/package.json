@@ -56,6 +56,8 @@
     "publint": "catalog:",
     "react": "catalog:",
     "three": "catalog:",
+    "three-r187": "npm:three@0.187.0",
+    "three-r188": "npm:three@0.188.0",
     "tsdown": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

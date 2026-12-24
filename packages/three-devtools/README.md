@@ -56,7 +56,7 @@ renderer.setAnimationLoop(
 `wrap` makes each tick one frame for the meter (or call `tools.frame()` once a frame, before it
 renders). Without the flag, and until the meter has loaded, both are pass-throughs.
 
-For GPU time on WebGPU, construct the renderer with `trackTimestamp: true`, as
+For GPU time on WebGPU with three r187 or older, construct the renderer with `trackTimestamp: true`, as
 [three-meter](../three-meter) needs.
 
 ## What turns on when

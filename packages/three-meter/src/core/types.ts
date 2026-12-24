@@ -8,7 +8,10 @@ type TimingMetric = "fps" | "cpu" | "gpu";
 
 type GpuTiming = {
   ms: number;
-  /** False when neither WebGPU timestamp queries nor the WebGL2 timer ext exist. */
+  /**
+   * False when neither WebGPU timestamp queries nor the WebGL2 timer ext exist,
+   * and on three r188+ until `WebGPURenderer.init()` settles.
+   */
   available: boolean;
 };
 
@@ -124,7 +127,7 @@ type FrameworkVersions = {
  * on WebGL and a count on `info.memory` on WebGPU.
  */
 type PerfRenderer = {
-  /** WebGPURenderer's backend; read as `{ trackTimestamp?: boolean }` at runtime. */
+  /** WebGPURenderer's backend: r188's timers or the older `trackTimestamp`, read at runtime. */
   backend?: unknown;
   getContext?: () => unknown;
   info: {
@@ -143,14 +146,26 @@ type PerfRenderer = {
   };
   /** `never[]` so any concrete `render(scene, camera)` signature is assignable. */
   render: (...args: never[]) => unknown;
-  resolveTimestampsAsync?: (type?: "render") => Promise<number | undefined>;
+  /** Up to r187. A stub that gives `null` from r188 on. */
+  resolveTimestampsAsync?: (type?: "render") => Promise<number | null | undefined>;
+};
+
+/** One way to time a frame on the GPU. Results come a frame or more late. */
+type FrameTimer = {
+  /** Whether the renderer can time at all. May turn true once `renderer.init()` settles. */
+  readonly available: boolean;
+  begin: () => void;
+  end: () => void;
+  /** The newest result, in ms. 0 before the first. */
+  getMs: () => number;
+  dispose: () => void;
 };
 
 type PerformanceMonitorOptions = {
   renderer: PerfRenderer;
   /** Measure real GPU time. Auto-disabled if unsupported. Default true. */
   trackGPU?: boolean;
-  /** WebGL2 timer-query pool depth. Default 5. Unused on WebGPU. */
+  /** Frames whose GPU time can be awaited at once. Default 5. Unused on WebGPU before three r188. */
   gpuQueryPoolSize?: number;
   /** Ring-buffer length backing the graphs. Default 120. */
   historySize?: number;
@@ -164,6 +179,7 @@ export type {
   CostEntry,
   Environment,
   FrameStats,
+  FrameTimer,
   FrameworkVersions,
   GpuTiming,
   PerfRenderer,

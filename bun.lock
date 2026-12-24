@@ -48,7 +48,7 @@
     },
     "packages/three-audit": {
       "name": "@zkmake/three-audit",
-      "version": "0.5.0",
+      "version": "0.9.0",
       "bin": {
         "three-audit": "dist/cli.js",
       },
@@ -78,7 +78,7 @@
     },
     "packages/three-batch": {
       "name": "@zkmake/three-batch",
-      "version": "0.1.2",
+      "version": "0.1.4",
       "devDependencies": {
         "@arethetypeswrong/core": "catalog:",
         "@react-three/fiber": "catalog:",
@@ -107,9 +107,9 @@
     },
     "packages/three-cameras": {
       "name": "@zkmake/three-cameras",
-      "version": "0.2.5",
+      "version": "0.2.8",
       "dependencies": {
-        "@zkmake/three-meter": "^0.13.0",
+        "@zkmake/three-meter": "^0.14.0",
       },
       "devDependencies": {
         "@arethetypeswrong/core": "catalog:",
@@ -136,10 +136,10 @@
     },
     "packages/three-devtools": {
       "name": "@zkmake/three-devtools",
-      "version": "0.0.0",
+      "version": "0.2.2",
       "dependencies": {
-        "@zkmake/three-audit": "^0.5.0",
-        "@zkmake/three-meter": "^0.13.0",
+        "@zkmake/three-audit": "^0.9.0",
+        "@zkmake/three-meter": "^0.14.0",
       },
       "devDependencies": {
         "@arethetypeswrong/core": "catalog:",
@@ -168,7 +168,7 @@
     },
     "packages/three-meter": {
       "name": "@zkmake/three-meter",
-      "version": "0.13.0",
+      "version": "0.14.0",
       "devDependencies": {
         "@arethetypeswrong/core": "catalog:",
         "@react-three/fiber": "catalog:",
@@ -177,6 +177,8 @@
         "publint": "catalog:",
         "react": "catalog:",
         "three": "catalog:",
+        "three-r187": "npm:three@0.187.0",
+        "three-r188": "npm:three@0.188.0",
         "tsdown": "catalog:",
         "typescript": "catalog:",
         "vitest": "catalog:",
@@ -192,7 +194,7 @@
     },
     "packages/three-quality": {
       "name": "@zkmake/three-quality",
-      "version": "0.1.0",
+      "version": "0.1.3",
       "devDependencies": {
         "@arethetypeswrong/core": "catalog:",
         "@react-three/fiber": "catalog:",
@@ -220,12 +222,12 @@
     },
     "packages/three-studio": {
       "name": "@zkmake/three-studio",
-      "version": "0.3.0",
+      "version": "0.3.5",
       "bin": {
         "three-studio": "dist/cli.js",
       },
       "dependencies": {
-        "@zkmake/three-audit": "^0.4.0",
+        "@zkmake/three-audit": "^0.9.0",
       },
       "devDependencies": {
         "@arethetypeswrong/core": "catalog:",
@@ -255,9 +257,9 @@
     },
     "packages/three-textures": {
       "name": "@zkmake/three-textures",
-      "version": "0.1.8",
+      "version": "0.1.11",
       "dependencies": {
-        "@zkmake/three-meter": "^0.13.0",
+        "@zkmake/three-meter": "^0.14.0",
       },
       "devDependencies": {
         "@arethetypeswrong/core": "catalog:",
@@ -1113,6 +1115,10 @@
     "svgo": ["svgo@4.1.0", "", { "dependencies": { "commander": "^11.1.0", "css-select": "^6.0.0", "css-tree": "^3.0.1", "css-what": "^7.0.0", "csso": "^5.0.5", "picocolors": "^1.1.1", "sax": "1.6.1" }, "bin": { "svgo": "bin/svgo.js" } }, "sha512-bkxnTg1kSU0guhIBmibA6UUhrQmPVA1XsQLN+ylCd+UWzbnLkySOcXpyk1mrl05f+pcaCx2eHb+sp6BgMZWX+Q=="],
 
     "three": ["three@0.186.1", "", {}, "sha512-blFeqb49wRCSGUGj7gtpfnSGHy2lwDk94RhUmS1c/hTby70kvChbWpkJ4Pm1390LqzzvTmzgXKHPEafJwCb8jA=="],
+
+    "three-r187": ["three@0.187.0", "", {}, "sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA=="],
+
+    "three-r188": ["three@0.188.0", "", {}, "sha512-GaivmqgAanchd5Jcw3qV2BY6HwWjkJsYDIuG7MHFNAiVFqrJJjgUtZR+wfCNNIfoWb7pFGcI5nywzfeyvCamYg=="],
 
     "tiny-inflate": ["tiny-inflate@1.0.3", "", {}, "sha512-pkY1fj1cKHb2seWDy0B16HeWyczlJA9/WW3u3c4z/NiWDsO3DOU5D7nhTLE9CF0yXv/QZFY7sEJmj24dK+Rrqw=="],
 

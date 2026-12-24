@@ -10,7 +10,7 @@ How to measure frame time so before and after compare. Loaded by steps 1, 2, 4 a
 
 ## One browser, held still
 
-- A browser your agent can script, one session at a time, with GPU timing (Chrome or Edge for WebGL; WebGPU needs the renderer's `trackTimestamp`). A hidden pane or background tab gets no animation frames: drive a shown pane, or go headless.
+- A browser your agent can script, one session at a time, with GPU timing (Chrome or Edge for WebGL; WebGPU needs the renderer's `trackTimestamp` on three r187 or older). A hidden pane or background tab gets no animation frames: drive a shown pane, or go headless.
 - One fixed viewport for every run (1280 × 800 landscape); note the device pixel ratio with the table.
 - The same settings on both: time of day, weather, level, random seed (the app's own, if it has one), every option the app keeps in storage. Clear storage before each run, or set it the same way.
 - Mute the app once loaded (its own mute setting, `media.muted`).

@@ -12,7 +12,7 @@ Loop: **detect → audit → baseline → fix → benchmark → prune → report
 Words used below:
 
 - **App**: the one the user named when invoking the skill; in a monorepo, one workspace.
-- **Frame time**: CPU ms and GPU ms per frame, from three-meter's monitor (`getSample()`: `cpu`, `gpu.ms`, `render.calls`; `getFrameStats()`: p99, hitches). GPU time needs Chrome or Edge (WebGL2's timer query) or WebGPU's `trackTimestamp`.
+- **Frame time**: CPU ms and GPU ms per frame, from three-meter's monitor (`getSample()`: `cpu`, `gpu.ms`, `render.calls`; `getFrameStats()`: p99, hitches). GPU time needs Chrome or Edge (WebGL2's timer query) or WebGPU (on three r187 or older, with the renderer's `trackTimestamp`).
 - **Hot path**: code that runs every frame or every pixel: the render loop (`useFrame`, `requestAnimationFrame`, `setAnimationLoop`), fragment shaders over large areas, and HUD loops beside the canvas.
 - **Idle work**: hot-path work that changes nothing on screen: uploading an empty particle pool, re-uploading a batch that didn't move, stepping physics with no live bodies, rendering behind a pause screen, animating actors far off screen, rewriting a HUD value that didn't change. The cheapest milliseconds to win, and usually the most.
 - **Bus traffic**: what the CPU sends the GPU each frame, in uploads and KB. It shows in neither the draw count nor the triangles, so it is counted apart ([references/benchmark.md](references/benchmark.md), _Counters_).

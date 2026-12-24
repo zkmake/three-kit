@@ -1,7 +1,9 @@
 /**
  * Real GPU frame timing.
  *
- * WebGPU: Three's `trackTimestamp` + `resolveTimestampsAsync` (ms, a frame or
+ * WebGPURenderer, three r188 on: `backend-timer.ts`.
+ *
+ * WebGPU, r187 and older: Three's `trackTimestamp` + `resolveTimestampsAsync` (ms, a frame or
  * two late), read as busy time through `gpu-busy.ts` since three's own number
  * sums overlapping passes. Never calls `getExtension`: that is what remounted
  * the canvas.
@@ -10,15 +12,17 @@
  * `EXT_disjoint_timer_query_webgl2`, same pool-of-queries pattern as the
  * platform-typing monitor.
  */
+import { BackendTimer } from "./backend-timer.ts";
 import { type PoolTap, tapTimestampPool } from "./gpu-busy.ts";
-import type { PerfRenderer } from "./types.ts";
+import type { FrameTimer, PerfRenderer } from "./types.ts";
 
 type DisjointTimerQueryExt = {
   readonly GPU_DISJOINT_EXT: number;
   readonly TIME_ELAPSED_EXT: number;
 };
 
-class GpuTimer {
+class GpuTimer implements FrameTimer {
+  readonly available = true;
   private lastMs = 0;
   private readonly webgpu: PerfRenderer | null;
   private webgpuInFlight = false;
@@ -53,7 +57,13 @@ class GpuTimer {
     }
   }
 
-  static create(renderer: PerfRenderer, poolSize: number): GpuTimer | null {
+  static create(renderer: PerfRenderer, poolSize: number): FrameTimer | null {
+    const backendTimer = BackendTimer.create(renderer, poolSize);
+
+    if (backendTimer) {
+      return backendTimer;
+    }
+
     const backend = renderer.backend as { trackTimestamp?: boolean } | undefined;
 
     if (backend?.trackTimestamp && renderer.resolveTimestampsAsync) {
@@ -91,20 +101,16 @@ class GpuTimer {
   }
 
   end() {
-    if (this.webgpu || !this.gl || !this.ext || !this.active) {
-      return;
-    }
-
-    this.gl.endQuery(this.ext.TIME_ELAPSED_EXT);
-    this.pending.push(this.active);
-    this.active = null;
-  }
-
-  poll() {
     if (this.webgpu) {
       this.pollWebgpu();
 
       return;
+    }
+
+    if (this.gl && this.ext && this.active) {
+      this.gl.endQuery(this.ext.TIME_ELAPSED_EXT);
+      this.pending.push(this.active);
+      this.active = null;
     }
 
     this.pollWebgl();

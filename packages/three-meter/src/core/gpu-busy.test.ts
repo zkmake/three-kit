@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { latestFrameBusyMs, tapTimestampPool } from "./gpu-busy.ts";
+import { latestFrameBusyMs, tapTimerPool, tapTimestampPool } from "./gpu-busy.ts";
 
 const US = 1000n;
 /** GPU clocks never read 0 (that's an unwritten query), so the rows start here. */
@@ -109,5 +109,14 @@ describe("tapTimestampPool", () => {
   test("isn't a tap when the pool's shape is unknown", () => {
     expect(tapTimestampPool(null)).toBeNull();
     expect(tapTimestampPool({ queryOffsets: new Map() })).toBeNull();
+  });
+});
+
+describe("tapTimerPool", () => {
+  test("isn't a tap when the pool's shape is unknown", () => {
+    expect(tapTimerPool(null)).toBeNull();
+    // r187's pool, and r188's WebGL2 one.
+    expect(tapTimerPool(fakePool([]))).toBeNull();
+    expect(tapTimerPool({ queries: [], timers: new Set() })).toBeNull();
   });
 });
