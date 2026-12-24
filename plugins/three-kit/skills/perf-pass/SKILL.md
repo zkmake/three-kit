@@ -19,7 +19,7 @@ Words used below:
 - **Studio**: the project's `@zkmake/three-studio` page; a pass gives its area a mode and views there.
 - **Baseline table**: the survey's numbers, one row per play position, kept for the whole loop.
 
-The tools are the `@zkmake/*` packages. This skill names their calls; the installed package's README (`node_modules/@zkmake/<name>/README.md`, or <https://zkmake.github.io/three-kit/llms-full.txt>) is the authority on their signatures. Paths below are relative to this skill's directory.
+The tools are the `@zkmake/*` packages. This skill names their calls; the README of the installed version (`node_modules/@zkmake/<name>/README.md`) is the only authority on their signatures, so install a package before reading up on it. Paths below are relative to this skill's directory.
 
 ## 0. Style guide, budgets, helpers
 

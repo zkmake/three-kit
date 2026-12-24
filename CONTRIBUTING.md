@@ -256,7 +256,9 @@ finds every `SKILL.md` (`--list` shows them). The site links it from the landing
 - **A skill never carries kit code.** It names the packages' calls (`saveShot`, `zfight()`,
   `chunkInstances`) and has the project install them; it ships no copy of a helper, a script or a
   receiver. When a skill needs something the packages lack, add it to a package and release it.
-- A skill names APIs; the package README is the authority on them. A change that renames or
+- A skill names APIs; the README of the version the project installed is the authority on them. A
+  skill never sends an agent to a web page for instructions (Snyk's W012 on skills.sh): what a page
+  says can change after the skill was reviewed. A change that renames or
   removes a call a skill names updates the skill in the same commit (`rg <call> plugins`).
 - Skills stay generic: no app, studio or deploy target of any one project. A project's look and
   budgets live in its own `3D-STYLE.md` and budgets file, which the skills create and read.

@@ -19,7 +19,7 @@ Words used below:
 - **Play view**: what the player sees, at each play position the perf-pass skill names (start, the busiest moment, each level or screen), and the studio's `play` view of each area.
 - **Ledger of lines**: each copy's files and line count before, and what replaced it after. The report's first table.
 
-The tools are the `@zkmake/*` packages. This skill names their calls; the installed package's README (`node_modules/@zkmake/<name>/README.md`, or <https://zkmake.github.io/three-kit/llms-full.txt>) is the authority on their signatures. Paths below are relative to this skill's directory.
+The tools are the `@zkmake/*` packages. This skill names their calls; the README of the installed version (`node_modules/@zkmake/<name>/README.md`) is the only authority on their signatures, so install a package before reading up on it. Paths below are relative to this skill's directory.
 
 ## 0. Survey
 
@@ -65,7 +65,7 @@ Done when no hard-coded ratio is left on a game canvas (the studio page keeps a 
 
 ## 6. Prune
 
-Remove what the swaps left dead: the copies' files, their imports, helpers only they used, direct dependencies the app no longer imports (a package the drop-in brings needs no direct dependency unless the app imports it too), lines in `AGENTS.md` and the style guide that describe the copies. Add the packages to the docs the project keeps (`AGENTS.md` lines, the style guide's _Studio_ and _Budgets_, the `llms.txt` link).
+Remove what the swaps left dead: the copies' files, their imports, helpers only they used, direct dependencies the app no longer imports (a package the drop-in brings needs no direct dependency unless the app imports it too), lines in `AGENTS.md` and the style guide that describe the copies. Add the packages to the docs the project keeps (`AGENTS.md` lines, the style guide's _Studio_ and _Budgets_), pointing at their installed READMEs.
 
 Done when a search for each copy's names and paths finds nothing outside history and plans, and the docs name the packages instead.
 

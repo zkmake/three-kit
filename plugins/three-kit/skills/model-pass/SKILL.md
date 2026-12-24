@@ -19,7 +19,7 @@ Words used below:
 - **Fight**: a pair of parts with faces in one plane, facing the same way, overlapping. `zfight()` lists them.
 - **Numbers table**: the before/after measurements that open every report.
 
-The tools are the `@zkmake/*` packages. This skill names their calls; the installed package's README (`node_modules/@zkmake/<name>/README.md`, or <https://zkmake.github.io/three-kit/llms-full.txt>) is the authority on their signatures. Paths below are relative to this skill's directory.
+The tools are the `@zkmake/*` packages. This skill names their calls; the README of the installed version (`node_modules/@zkmake/<name>/README.md`) is the only authority on their signatures, so install a package before reading up on it. Paths below are relative to this skill's directory.
 
 ## 0. Style guide and studio
 

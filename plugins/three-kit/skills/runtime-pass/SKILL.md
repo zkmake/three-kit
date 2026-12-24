@@ -21,7 +21,7 @@ Words used below:
 - **Base**: the commit the pass starts from. **Benchmark**: base and the pass each built for production, served side by side, sampled at every play position the same way.
 - **Look**: what the player sees, every lighting preset and quality tier included. A fix keeps it; the pass never wins time by lowering pixel ratio, quality rungs or effects.
 
-The tools are the `@zkmake/*` packages. This skill names their calls; the installed package's README (`node_modules/@zkmake/<name>/README.md`, or <https://zkmake.github.io/three-kit/llms-full.txt>) is the authority on their signatures. Paths below are relative to this skill's directory.
+The tools are the `@zkmake/*` packages. This skill names their calls; the README of the installed version (`node_modules/@zkmake/<name>/README.md`) is the only authority on their signatures, so install a package before reading up on it. Paths below are relative to this skill's directory.
 
 ## 0. Detect
 
