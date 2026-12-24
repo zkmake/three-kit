@@ -31,7 +31,6 @@ const createWebgpuRenderer: GlFactory = async ({ canvas }) => {
   const renderer = new WebGPURenderer({
     antialias: true,
     canvas: canvas as HTMLCanvasElement,
-    trackTimestamp: true,
   });
   await renderer.init();
 

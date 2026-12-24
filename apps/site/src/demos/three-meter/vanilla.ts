@@ -38,7 +38,7 @@ type RendererLike = PerfRenderer & {
 const createRenderer = async (webgpu: boolean): Promise<RendererLike> => {
   if (webgpu) {
     const { WebGPURenderer } = await import("three/webgpu");
-    const renderer = new WebGPURenderer({ antialias: true, trackTimestamp: true });
+    const renderer = new WebGPURenderer({ antialias: true });
     await renderer.init();
 
     return renderer as unknown as RendererLike;
