@@ -1,5 +1,11 @@
 # @zkmake/three-meter
 
+## 0.14.1
+
+### Patch Changes
+
+- [`56a8e8a`](https://github.com/zkmake/three-kit/commit/56a8e8ae7714fd7a67b0267bcc9cd549f43fef06) Thanks [@zkmake](https://github.com/zkmake)! - GPU time works on three r188, which removed the `trackTimestamp` and `resolveTimestampsAsync` it was read through: the GPU row had gone blank on `WebGPURenderer`. It now uses the timers behind three's `GPUTimer`, with nothing to set up, on the WebGL2 fallback too, and counts compute passes. The number still means busy time. r187 and older work as before, with `trackTimestamp: true`. `WebGPURenderer` from `@types/three` 0.188 is accepted as a `PerfRenderer`.
+
 ## 0.14.0
 
 ### Minor Changes
